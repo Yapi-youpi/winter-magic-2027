@@ -8,7 +8,17 @@ import { FormsModule } from '@angular/forms';
  template:`
 <div class="universe" [class.lit]="light()" [class.finale]="giftOpen()">
 
- @if(!opened()){
+ @if(locked()){
+ <section class="holiday-lock">
+ <div class="lock-seal" aria-hidden="true">✧ H ✧</div>
+ <div class="lock-kicker">ОСОБОЕ ПОСЛАНИЕ · СОВИНАЯ ПОЧТА</div>
+ <h1>Магия ещё<br>не проснулась</h1>
+ <p>Маша, некоторые чудеса стоит немного подождать.</p>
+ <div class="lock-date">31 декабря 2026 года<br><small>00:00 · Челябинское время</small></div>
+ <div class="lock-countdown" aria-label="До открытия">{{countdown()}}</div>
+ <p class="lock-note">В назначенный час письмо откроется само. ✦</p>
+ </section>
+ }@else if(!opened()){
  <section class="sealed-map"><button (click)="openMap()">Торжественно клянусь,<br>что замышляю только шалость</button></section>
  }@else if(onMap()){
  <section class="atlas"><div class="atlas-heading"><small></small><h1>Карта Мародёров</h1><p></p></div>
@@ -197,15 +207,30 @@ header,footer{border-color:#80512e55}.logo,.chapter-number,.sound,footer,footer 
  .scene .envelope{height:180px;margin:0}
  .scene .gift{margin:0;max-height:210px}
 }
+
+.holiday-lock{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;color:#674126;gap:18px}
+.lock-seal{font:36px Georgia,serif;color:#873c2c;border:3px double #873c2c;border-radius:50%;width:100px;height:100px;display:grid;place-items:center}
+.lock-kicker{font-size:10px;letter-spacing:2px}
+.holiday-lock h1{font-size:clamp(42px,12vw,76px);margin:0;line-height:1}
+.holiday-lock p{max-width:320px;margin:0;font-size:15px;line-height:1.6}
+.lock-date{border-top:1px solid #98724c;border-bottom:1px solid #98724c;padding:14px 20px;font:24px Georgia,serif}
+.lock-date small{font:12px Manrope,Arial,sans-serif}
+.lock-countdown{font:28px Georgia,serif;font-variant-numeric:tabular-nums;color:#873c2c}
+.holiday-lock .lock-note{font-size:12px}
 `]
 })
 export class AppComponent {
+ private readonly unlockAt=Date.parse('2026-12-31T00:00:00+05:00');
+ private now=signal(Date.now());
+ locked=computed(()=>this.now()<this.unlockAt);
+ countdown=computed(()=>{let n=Math.max(0,Math.ceil((this.unlockAt-this.now())/1000));const d=Math.floor(n/86400);n%=86400;const h=Math.floor(n/3600),m=Math.floor(n%3600/60),sec=n%60;return d+' д · '+[h,m,sec].map(v=>String(v).padStart(2,'0')).join(':')});
+
  private mapWindow = viewChild<ElementRef<HTMLElement>>('mapWindow');
  private viewport = signal({w:360,h:620});
  private cameraSize=computed(()=>{const {w,h}=this.viewport();const i=this.step(),j=Math.min(i+1,6);const p=this.rooms[i],q=this.rooms[j];const left=Math.min(p.x,q.x)-65,right=Math.max(p.x,q.x)+65,top=Math.min(p.y,q.y)-55,bottom=Math.max(p.y,q.y)+55;const scale=Math.min(w/(right-left),h/(bottom-top),Math.min(w/360,h/620)*1.75);return {scale,x:w/2-(left+right)/2*scale,y:h/2-(top+bottom)/2*scale}});
  cameraTransform=computed(()=>{const p=this.cameraSize();return 'translate3d('+p.x+'px,'+p.y+'px,0) scale('+p.scale+')'});
- constructor(){effect(onCleanup=>{const el=this.mapWindow()?.nativeElement;if(!el)return;const measure=()=>this.viewport.set({w:el.clientWidth,h:el.clientHeight});measure();const observer=new ResizeObserver(measure);observer.observe(el);onCleanup(()=>observer.disconnect())})}
- roomStatus(i:number){return i<this.unlocked()?"✓":i===this.unlocked()?"✦":"· · ·"} opened=signal(false); onMap=signal(true); walking=signal(false); position=signal({x:77,y:570}); marks=signal<{x:number,y:number,angle:number}[]>([]); rooms=[{"name":"Вестибюль","x":77,"y":570},{"name":"Совятня","x":77,"y":500},{"name":"Кабинет чар","x":282,"y":500},{"name":"Кабинет прорицаний","x":282,"y":355},{"name":"Внутренний двор","x":112,"y":335},{"name":"Заброшенный класс","x":90,"y":185},{"name":"Выручай-комната","x":265,"y":52}]; private walkTimer:ReturnType<typeof setInterval>|null=null; openMap(){this.startMusic();this.opened.set(true);this.unlocked.set(1);this.onMap.set(true)} returnMap(){this.onMap.set(true);this.syncFlight();window.scrollTo(0,0)} walkTo(i:number){if(this.walking()||i>this.unlocked())return;const target=this.rooms[i];const from=this.position();const legs=[[{"x":77,"y":550}],[{"x":77,"y":485},{"x":135,"y":485},{"x":225,"y":485},{"x":282,"y":485}],[{"x":280,"y":450},{"x":280,"y":410},{"x":280,"y":355}],[{"x":225,"y":355},{"x":205,"y":355},{"x":112,"y":355}],[{"x":145,"y":335},{"x":145,"y":260},{"x":145,"y":230},{"x":145,"y":185}],[{"x":145,"y":175},{"x":160,"y":175},{"x":210,"y":175},{"x":245,"y":175},{"x":245,"y":145},{"x":245,"y":110},{"x":245,"y":85},{"x":245,"y":52}]];const route=[from];let current=this.step();while(current!==i){const forward=current<i;const k=forward?current:current-1;route.push(...(forward?legs[k]:[...legs[k]].reverse()),this.rooms[forward?current+1:current-1]);current+=forward?1:-1;} let points:{x:number,y:number,angle:number}[]=[];for(let j=1;j<route.length;j++){const p=route[j-1],q=route[j];const count=Math.ceil(Math.hypot(q.x-p.x,q.y-p.y)/13);for(let k=1;k<=count;k++){const t=k/count;points.push({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t,angle:Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI+90})}}this.walking.set(true);this.marks.set([]);let n=0;this.walkTimer=setInterval(()=>{if(n<points.length){const p=points[n++];this.position.set(p);this.marks.update(m=>[...m.slice(-13),{...p,x:p.x+Math.cos(p.angle*Math.PI/180)*(n%2?4:-4),y:p.y+Math.sin(p.angle*Math.PI/180)*(n%2?4:-4)}]);return}if(this.walkTimer!==null)clearInterval(this.walkTimer);this.walkTimer=null;this.walking.set(false);this.step.set(i);if(i>0){this.onMap.set(false);this.syncFlight();window.scrollTo(0,0)}},140)} trail=Array.from({length:12},(_,i)=>i); mapLabels=["Вход","Совиная почта","Зал чар","Башня","Поле","Зеркало","Выручай-комната"]; unlocked=signal(0); go(i:number){if(i<=this.unlocked()){this.step.set(i);this.syncFlight();window.scrollTo({top:0,behavior:"smooth"})}} step=signal(0); letterOpen=signal(false); light=signal(false); patronus=signal(false);
+ constructor(){effect(onCleanup=>{const timer=setInterval(()=>this.now.set(Date.now()),1000);onCleanup(()=>clearInterval(timer))});effect(onCleanup=>{const el=this.mapWindow()?.nativeElement;if(!el)return;const measure=()=>this.viewport.set({w:el.clientWidth,h:el.clientHeight});measure();const observer=new ResizeObserver(measure);observer.observe(el);onCleanup(()=>observer.disconnect())})}
+ roomStatus(i:number){return i<this.unlocked()?"✓":i===this.unlocked()?"✦":"· · ·"} opened=signal(false); onMap=signal(true); walking=signal(false); position=signal({x:77,y:570}); marks=signal<{x:number,y:number,angle:number}[]>([]); rooms=[{"name":"Вестибюль","x":77,"y":570},{"name":"Совятня","x":77,"y":500},{"name":"Кабинет чар","x":282,"y":500},{"name":"Кабинет прорицаний","x":282,"y":355},{"name":"Внутренний двор","x":112,"y":335},{"name":"Заброшенный класс","x":90,"y":185},{"name":"Выручай-комната","x":265,"y":52}]; private walkTimer:ReturnType<typeof setInterval>|null=null; openMap(){if(Date.now()<this.unlockAt)return;this.startMusic();this.opened.set(true);this.unlocked.set(1);this.onMap.set(true)} returnMap(){this.onMap.set(true);this.syncFlight();window.scrollTo(0,0)} walkTo(i:number){if(this.walking()||i>this.unlocked())return;const target=this.rooms[i];const from=this.position();const legs=[[{"x":77,"y":550}],[{"x":77,"y":485},{"x":135,"y":485},{"x":225,"y":485},{"x":282,"y":485}],[{"x":280,"y":450},{"x":280,"y":410},{"x":280,"y":355}],[{"x":225,"y":355},{"x":205,"y":355},{"x":112,"y":355}],[{"x":145,"y":335},{"x":145,"y":260},{"x":145,"y":230},{"x":145,"y":185}],[{"x":145,"y":175},{"x":160,"y":175},{"x":210,"y":175},{"x":245,"y":175},{"x":245,"y":145},{"x":245,"y":110},{"x":245,"y":85},{"x":245,"y":52}]];const route=[from];let current=this.step();while(current!==i){const forward=current<i;const k=forward?current:current-1;route.push(...(forward?legs[k]:[...legs[k]].reverse()),this.rooms[forward?current+1:current-1]);current+=forward?1:-1;} let points:{x:number,y:number,angle:number}[]=[];for(let j=1;j<route.length;j++){const p=route[j-1],q=route[j];const count=Math.ceil(Math.hypot(q.x-p.x,q.y-p.y)/13);for(let k=1;k<=count;k++){const t=k/count;points.push({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t,angle:Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI+90})}}this.walking.set(true);this.marks.set([]);let n=0;this.walkTimer=setInterval(()=>{if(n<points.length){const p=points[n++];this.position.set(p);this.marks.update(m=>[...m.slice(-13),{...p,x:p.x+Math.cos(p.angle*Math.PI/180)*(n%2?4:-4),y:p.y+Math.sin(p.angle*Math.PI/180)*(n%2?4:-4)}]);return}if(this.walkTimer!==null)clearInterval(this.walkTimer);this.walkTimer=null;this.walking.set(false);this.step.set(i);if(i>0){this.onMap.set(false);this.syncFlight();window.scrollTo(0,0)}},140)} trail=Array.from({length:12},(_,i)=>i); mapLabels=["Вход","Совиная почта","Зал чар","Башня","Поле","Зеркало","Выручай-комната"]; unlocked=signal(0); go(i:number){if(i<=this.unlocked()){this.step.set(i);this.syncFlight();window.scrollTo({top:0,behavior:"smooth"})}} step=signal(0); letterOpen=signal(false); light=signal(false); patronus=signal(false);
  revealed=signal(false); spellsUsed=signal(0); choice=signal<number|null>(null); caught=signal(false);
  attempts=signal(0); private flightTimer:ReturnType<typeof setInterval>|null=null; private flightTick=0; snitchX=signal(50); snitchY=signal(50); wish=signal(''); wishSent=signal(false);
  giftOpen=signal(false); sound=signal(false); private audio:AudioContext|null=null; private music:HTMLAudioElement|null=null; startMusic(){this.music??=new Audio(new URL("21071.mp3",document.baseURI).href);this.music.loop=true;this.music.volume=.35;this.sound.set(true);this.music.play().catch(()=>this.sound.set(false))} toggleSound(){if(this.sound()){this.music?.pause();this.sound.set(false)}else{this.startMusic()}}
