@@ -71,10 +71,10 @@ import { FormsModule } from '@angular/forms';
    <div class="snitch-field">
     @if(!caught()){
       <div class="orbit o1"></div><div class="orbit o2"></div>
-      <button class="snitch" [style.left.%]="snitchX()" [style.top.%]="snitchY()" (click)="caught.set(true);ping()" (mouseenter)="moveSnitch()" aria-label="Поймать снитч"><i></i><b>✦</b><i></i></button>
+      <button class="snitch" [style.left.%]="snitchX()" [style.top.%]="snitchY()" (click)="tryCatch()" aria-label="Поймать снитч"><i></i><b>✦</b><i></i></button>
     }@else{<div class="success">✷<h3>Поймала!</h3><p>Пусть в 2027 году удача так же легко оказывается в твоих руках.</p></div>}
    </div>
-   @if(caught()){<button class="primary" (click)="next()">Загадать желание <b>↗</b></button>}@else{<p class="hint">Попробуй нажать на снитч ✦</p>}
+   @if(caught()){<button class="primary" (click)="next()">Загадать желание <b>↗</b></button>}@else{<p class="hint">{{attempts() ? "Почти! Попробуй ещё раз ✦" : "Попробуй нажать на снитч ✦"}}</p>}
   </section>
  }
  @case(5){
@@ -129,12 +129,13 @@ header,footer{border-color:#80512e55}.logo,.chapter-number,.sound,footer,footer 
 .map-route button span{display:block;width:27px;height:27px}.map-route button svg{width:100%;height:100%}.map-route button.current svg{animation:mapstep 1.5s ease-in-out infinite}@keyframes mapstep{0%,100%{opacity:.55;transform:translateY(2px)}50%{opacity:1;transform:translateY(-2px)}}.walking-trail{position:absolute;inset:155px 0 0;pointer-events:none;z-index:2;overflow:hidden;color:#815832}.walking-trail svg{position:absolute;width:18px;height:27px;left:calc(5% + mod(var(--n),2)*24px);top:calc(22px + var(--n)*46px);transform:rotate(155deg);opacity:0;animation:inkstep 8s linear infinite;animation-delay:calc(var(--n)*.42s)}.walking-trail svg:nth-child(even){transform:rotate(175deg)}@keyframes inkstep{0%,100%{opacity:0}8%,45%{opacity:.32}75%{opacity:0}}.spells button{width:145px;min-height:100px}
 @media(max-width:700px){header{height:60px;padding:0 20px}.map-route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px 18px}.map-route button{min-width:0;min-height:44px;padding:3px 1px}.map-route button:not(:last-child):after{display:none}.map-route button span{width:21px;height:21px}.map-route button small{font-size:9px;line-height:1.2}.walking-trail{top:170px}.walking-trail svg{width:11px;height:17px;left:calc(12px + mod(var(--n),2)*10px)}main{padding:18px 24px}.scene{min-height:calc(100dvh - 250px);justify-content:center}.intro{padding-top:15px;padding-bottom:20px}.intro .overline{position:static}.castle{width:100%;height:125px;margin-bottom:0}.towers{font-size:95px}.castle-base{height:35px;padding-top:15px}.intro h1,h1{font-size:clamp(44px,11vw,64px)}h2{font-size:clamp(38px,9vw,54px);overflow-wrap:anywhere}.subtitle{margin-bottom:20px;line-height:1.65}.primary,.outline{min-width:0;width:100%;max-width:350px;min-height:48px;padding:14px 12px;line-height:1.5}.envelope{width:100%;max-width:350px;height:210px}.spells{width:100%;gap:12px}.spells button{width:calc(50% - 6px);min-height:90px}.spell-stage{height:285px}.secret-wish{font-size:clamp(21px,5.5vw,27px)}.snitch-field{height:290px}.snitch{min-height:64px}.mirror{width:100%}.glass textarea{font-size:16px}.final-card{width:100%;padding:24px 17px}.final-card h1{font-size:clamp(40px,10vw,62px)}footer{padding:0 22px}footer button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.walking-trail svg{animation:none;opacity:.16}.map-route button.current svg{animation:none}}
+.snitch{transition:left .55s linear,top .55s linear;touch-action:manipulation}.snitch:active{transition:left .12s ease-out,top .12s ease-out}.snitch-field{touch-action:manipulation}
 `]
 })
 export class AppComponent {
- trail=Array.from({length:12},(_,i)=>i); mapLabels=["Вход","Совиная почта","Зал чар","Башня","Поле","Зеркало","Тайная комната"]; unlocked=signal(0); go(i:number){if(i<=this.unlocked()){this.step.set(i);window.scrollTo({top:0,behavior:"smooth"})}} step=signal(0); letterOpen=signal(false); light=signal(false); patronus=signal(false);
+ trail=Array.from({length:12},(_,i)=>i); mapLabels=["Вход","Совиная почта","Зал чар","Башня","Поле","Зеркало","Тайная комната"]; unlocked=signal(0); go(i:number){if(i<=this.unlocked()){this.step.set(i);this.syncFlight();window.scrollTo({top:0,behavior:"smooth"})}} step=signal(0); letterOpen=signal(false); light=signal(false); patronus=signal(false);
  revealed=signal(false); spellsUsed=signal(0); choice=signal<number|null>(null); caught=signal(false);
- snitchX=signal(50); snitchY=signal(50); wish=signal(''); wishSent=signal(false);
+ attempts=signal(0); private flightTimer:ReturnType<typeof setInterval>|null=null; private flightTick=0; snitchX=signal(50); snitchY=signal(50); wish=signal(''); wishSent=signal(false);
  giftOpen=signal(false); sound=signal(false); private audio:AudioContext|null=null;
  snow=Array.from({length:75},(_,i)=>({x:(i*73.37+11)%100,delay:-(i*.63)%14,time:9+(i%7)*1.5}));
  options=[
@@ -146,10 +147,11 @@ export class AppComponent {
   'Этот год подарит тебе столько тёплых моментов, что их хватит, чтобы согреть даже самую снежную зиму.',
   'В 2027-м удача будет на твоей стороне. Особенно когда ты решишься сделать что-нибудь по-настоящему необычное.'
  ];
- next(){this.step.update(n=>Math.min(n+1,6));this.unlocked.update(n=>Math.max(n,this.step()));this.ping();window.scrollTo({top:0,behavior:'smooth'})}
- previous(){this.step.update(n=>Math.max(0,n-1));window.scrollTo({top:0,behavior:'smooth'})}
- restart(){this.unlocked.set(0);this.step.set(0);this.letterOpen.set(false);this.light.set(false);this.patronus.set(false);this.revealed.set(false);this.spellsUsed.set(0);this.choice.set(null);this.caught.set(false);this.snitchX.set(50);this.snitchY.set(50);this.wish.set('');this.wishSent.set(false);this.giftOpen.set(false);window.scrollTo({top:0,behavior:'smooth'})}
+ next(){this.step.update(n=>Math.min(n+1,6));this.unlocked.update(n=>Math.max(n,this.step()));this.syncFlight();this.ping();window.scrollTo({top:0,behavior:'smooth'})}
+ previous(){this.step.update(n=>Math.max(0,n-1));this.syncFlight();window.scrollTo({top:0,behavior:'smooth'})}
+ restart(){this.unlocked.set(0);this.step.set(0);this.letterOpen.set(false);this.light.set(false);this.patronus.set(false);this.revealed.set(false);this.spellsUsed.set(0);this.choice.set(null);this.caught.set(false);this.attempts.set(0);this.syncFlight();this.snitchX.set(50);this.snitchY.set(50);this.wish.set('');this.wishSent.set(false);this.giftOpen.set(false);window.scrollTo({top:0,behavior:'smooth'})}
  cast(spell:string){if(spell==='nox'){this.light.set(false);this.patronus.set(false)}else{this.light.set(true);this.revealed.set(true);this.patronus.set(false)}this.spellsUsed.update(n=>n+1);this.ping()}
- moveSnitch(){if(window.matchMedia("(hover: hover) and (pointer: fine)").matches&&!this.caught()){this.snitchX.update(x=>20+(x*17+13)%61);this.snitchY.update(y=>22+(y*11+19)%51)}}
+ syncFlight(){if(this.flightTimer!==null){clearInterval(this.flightTimer);this.flightTimer=null}if(this.step()===4&&!this.caught()){this.flightTimer=setInterval(()=>{this.flightTick+=.85;this.snitchX.set(50+30*Math.sin(this.flightTick));this.snitchY.set(50+29*Math.cos(this.flightTick*1.37))},650)}}
+ tryCatch(){if(this.caught())return;this.attempts.update(n=>n+1);if(this.attempts()>=5){this.caught.set(true);this.syncFlight();this.ping();return}this.snitchX.set(this.snitchX()<50?80:20);this.snitchY.set(this.snitchY()<50?77:23);this.flightTick+=2.4;this.ping();this.syncFlight()}
  ping(){if(!this.sound())return;try{this.audio??=new AudioContext();const o=this.audio.createOscillator(),g=this.audio.createGain();o.frequency.value=700;o.type='sine';g.gain.setValueAtTime(.035,this.audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,this.audio.currentTime+.18);o.connect(g).connect(this.audio.destination);o.start();o.stop(this.audio.currentTime+.2)}catch{}}
 }
