@@ -148,6 +148,55 @@ header,footer{border-color:#80512e55}.logo,.chapter-number,.sound,footer,footer 
 .map-window .plan-ink{overflow:visible}
 @media(prefers-reduced-motion:reduce){.map-window .floorplan{transition:none}}
 .engraved-plan .unrevealed,.room-pin.unrevealed{visibility:hidden;pointer-events:none}
+
+/* Compact chapter layouts on phone-sized viewports. Keep text readable and allow
+   natural scrolling as a fallback for accessibility and the software keyboard. */
+@media(max-width:600px){
+ header{height:52px;padding:0 16px}
+ main{padding:10px 16px  max(12px,env(safe-area-inset-bottom));min-height:0}
+ .scene{min-height:calc(100dvh - 78px);gap:10px;justify-content:center}
+ .scene>*{flex-shrink:0;max-width:100%}
+ .scene .overline{margin:0 0 2px;font-size:10px;letter-spacing:1.4px}
+ .scene h2{font-size:clamp(30px,8.5vw,36px);line-height:1.04;margin:0}
+ .scene .subtitle{font-size:13px;line-height:1.45;margin:2px 0 4px}
+ .scene .primary,.scene .outline{margin:4px 0 0;padding:11px 12px;min-height:44px;width:100%;min-width:0;font-size:12px}
+ .scene .hint,.scene .privacy,.scene .question{margin:2px 0;font-size:12px;line-height:1.4}
+ .scene .parchment{width:100%;padding:16px 20px;margin:0;box-shadow:0 8px 20px #79543930}
+ .scene .parchment .crest{font-size:26px;margin:0}
+ .scene .parchment .school{font-size:13px;letter-spacing:1.5px;line-height:1.2}
+ .scene .parchment hr{margin:10px 0}
+ .scene .parchment p{font-size:19px;line-height:1.32;margin:0 0 12px}
+ .scene .parchment p:last-child{margin-bottom:0}
+ .scene .hat{font-size:38px;line-height:1;margin:0}
+ .scene .prediction{width:100%;padding:18px 16px;margin:0}
+ .scene .prediction span{font-size:27px;line-height:1}
+ .scene .prediction small{margin:8px 0;font-size:11px;letter-spacing:1.4px}
+ .scene .prediction p{font-size:25px;line-height:1.2;margin:12px 0}
+ .scene .prediction div{font-size:12px;line-height:1.4;margin:0}
+ .scene .choices{width:100%;gap:8px;margin:0}
+ .scene .choices button{min-height:65px;padding:8px 12px}
+ .scene .choices strong{font-size:20px}
+ .scene .spell-stage{height:clamp(185px,30dvh,245px);margin:0}
+ .scene .spells{margin:0;gap:8px}
+ .scene .spells button{padding:8px;min-height:64px}
+ .scene .snitch-field{height:clamp(200px,34dvh,270px);margin:0}
+ .scene .mirror{height:clamp(260px,43dvh,340px);margin:0;padding:12px}
+ .scene .glass{height:100%;padding:12px}
+ .scene .glass p{font-size:24px;line-height:1.2;margin:8px 0}
+ .scene .glass textarea{font-size:16px;min-height:80px;height:90px}
+ .scene .mirror-star{font-size:30px;margin:0}
+ .scene .final-card{padding:16px 14px;margin:4px 0}
+ .scene .final-card .ornament{font-size:16px;margin:0 0 5px}
+ .scene .final-card small{margin:0 0 8px;font-size:9px}
+ .scene .final-card h1{font-size:clamp(32px,9vw,40px);margin:0 0 6px}
+ .scene .final-divider{margin:4px 0}
+ .scene .final-card>p{font-size:18px;line-height:1.25;margin:0 0 9px}
+ .scene .final-card .wish-line{font-size:21px}
+ .scene .signoff{font-size:12px;line-height:1.3;margin:0}
+ .scene .owl{font-size:58px;margin:0}
+ .scene .envelope{height:180px;margin:0}
+ .scene .gift{margin:0;max-height:210px}
+}
 `]
 })
 export class AppComponent {
