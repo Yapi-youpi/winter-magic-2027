@@ -9,8 +9,8 @@ import { FormsModule } from '@angular/forms';
 <div class="universe" [class.lit]="light()" [class.finale]="giftOpen()">
  <div class="snow" aria-hidden="true">@for (s of snow; track $index) {<i [style.left.%]="s.x" [style.animationDelay.s]="s.delay" [style.animationDuration.s]="s.time"></i>}</div>
  <header><button class="logo" (click)="restart()">✧ WINTER MAGIC <small>2027</small></button><span class="chapter-number">ГЛАВА {{step()+1}} / 7</span><button class="sound" (click)="sound.set(!sound())" [attr.aria-label]="sound()?'Выключить звуки':'Включить звуки'">{{sound()?'♫':'♪'}}</button></header>
- <nav class="map-route" aria-label="Карта путешествия">@for(label of mapLabels;track $index;let i=$index){<button [class.current]="step()===i" [disabled]="i>unlocked()" (click)="go(i)"><span>{{i%2===0?'♟':'♙'}}</span><small>{{label}}</small></button>}</nav>
- <main>
+ <nav class="map-route" aria-label="Карта путешествия">@for(label of mapLabels;track $index;let i=$index){<button [class.current]="step()===i" [disabled]="i>unlocked()" (click)="go(i)"><span><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor"><path d="M8 3C4 3 3 8 4 12L6 19Q10 22 13 18L14 10Q14 3 8 3Z"/><rect x="6" y="21" width="7" height="5" rx="2"/><path d="M23 8C19 8 18 13 19 17L21 24Q25 27 28 23L29 15Q29 8 23 8Z"/><rect x="21" y="26" width="7" height="5" rx="2"/></g></svg></span><small>{{label}}</small></button>}</nav>
+ <div class="walking-trail" aria-hidden="true">@for(n of trail;track n){<svg viewBox="0 0 24 36" [style.--n]="n"><path d="M12 2C5 2 3 9 5 17L7 23Q12 27 17 23L19 12Q19 2 12 2Z M7 27H17V32Q12 36 7 32Z" fill="currentColor"/></svg>}</div><main>
  @switch(step()){
  @case(0){
   <section class="scene intro">
@@ -44,12 +44,12 @@ import { FormsModule } from '@angular/forms';
    <h2>Немного <em>волшебства</em></h2><p class="subtitle">Тебе досталась настоящая волшебная палочка. Посмотрим, что она умеет?</p>
    <div class="spell-stage" [class.glowing]="light()">
      <div class="glow"></div><div class="secret-wish" [attr.aria-hidden]="!light()">Маша, пусть даже в самые тёмные дни рядом всегда найдётся маленький свет, который подарит тебе улыбку. ✦</div>
-     <div class="wand"><i class="wand-tip"></i></div>@if(patronus()){<div class="patronus">✧ ♞ ✧</div>}
-     <p class="stage-label">{{patronus()?'Твой Патронус разгоняет любую темноту ✨':light()?'Свет палочки открыл тайное послание.':'Темно… кажется, здесь пригодится Lumos.'}}</p>
+     <div class="wand"><i class="wand-tip"></i></div>
+     <p class="stage-label">{{light()?'Свет палочки открыл тайное послание.':'Темно… кажется, здесь пригодится Lumos.'}}</p>
    </div>
    <div class="spells"><button (click)="cast('lumos')"><span>✧</span><strong>Lumos</strong><small>Зажечь палочку</small></button>
    <button (click)="cast('nox')"><span>☾</span><strong>Nox</strong><small>Погасить палочку</small></button>
-   <button (click)="cast('patronus')"><span>❋</span><strong>Patronus</strong><small>Вызвать защитника</small></button></div>
+   </div>
    @if(revealed()){<button class="primary" (click)="next()">Узнать предсказание <b>↗</b></button>}
   </section>
  }
@@ -126,10 +126,13 @@ header,footer{border-color:#80512e55}.logo,.chapter-number,.sound,footer,footer 
 /* Envelope layout and wand-tip illumination */
 .envelope .address{top:72%;z-index:2;transform:translateY(-15%);padding:0 12px}.envelope .seal{top:48%;z-index:3;transform:translate(-50%,-50%)}.envelope .flap{height:55%}.spell-stage,.spell-stage.glowing{background:#080c16}.spell-stage .wand{right:12%;bottom:58px;width:clamp(115px,30%,210px);transform:rotate(25deg);z-index:3}.wand-tip{position:absolute;left:-4px;top:50%;width:13px;height:13px;border-radius:50%;transform:translate(-50%,-50%);background:transparent;transition:background .4s,box-shadow .4s}.glowing .wand-tip{background:#fff;box-shadow:0 0 10px 5px #fff,0 0 30px 12px #c9e8ff,0 0 75px 22px #b7d7ff88}.spell-stage .glow{left:50%;top:5%;width:100%;height:100%;background:radial-gradient(ellipse at 55% 60%,#b4d7ff44,transparent 65%)}.secret-wish{position:absolute;left:8%;right:8%;top:13%;font:600 clamp(21px,4vw,34px)/1.25 'Cormorant Garamond',Georgia,serif;color:#fff2d4;opacity:0;transition:opacity 1s;z-index:2;text-shadow:0 0 15px #e6d6a966}.glowing .secret-wish{opacity:1}.spell-stage .patronus{top:auto;bottom:40px;font-size:40px;left:22%}.spell-stage .stage-label{font-size:11px;padding:0 8px}.spell-stage{height:320px}@media(max-width:700px){.spell-stage{height:300px}.envelope .address{top:72%}.secret-wish{top:12%;font-size:24px}}
 
+.map-route button span{display:block;width:27px;height:27px}.map-route button svg{width:100%;height:100%}.map-route button.current svg{animation:mapstep 1.5s ease-in-out infinite}@keyframes mapstep{0%,100%{opacity:.55;transform:translateY(2px)}50%{opacity:1;transform:translateY(-2px)}}.walking-trail{position:absolute;inset:155px 0 0;pointer-events:none;z-index:2;overflow:hidden;color:#815832}.walking-trail svg{position:absolute;width:18px;height:27px;left:calc(5% + mod(var(--n),2)*24px);top:calc(22px + var(--n)*46px);transform:rotate(155deg);opacity:0;animation:inkstep 8s linear infinite;animation-delay:calc(var(--n)*.42s)}.walking-trail svg:nth-child(even){transform:rotate(175deg)}@keyframes inkstep{0%,100%{opacity:0}8%,45%{opacity:.32}75%{opacity:0}}.spells button{width:145px;min-height:100px}
+@media(max-width:700px){header{height:60px;padding:0 20px}.map-route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px 18px}.map-route button{min-width:0;min-height:44px;padding:3px 1px}.map-route button:not(:last-child):after{display:none}.map-route button span{width:21px;height:21px}.map-route button small{font-size:9px;line-height:1.2}.walking-trail{top:170px}.walking-trail svg{width:11px;height:17px;left:calc(12px + mod(var(--n),2)*10px)}main{padding:18px 24px}.scene{min-height:calc(100dvh - 250px);justify-content:center}.intro{padding-top:15px;padding-bottom:20px}.intro .overline{position:static}.castle{width:100%;height:125px;margin-bottom:0}.towers{font-size:95px}.castle-base{height:35px;padding-top:15px}.intro h1,h1{font-size:clamp(44px,11vw,64px)}h2{font-size:clamp(38px,9vw,54px);overflow-wrap:anywhere}.subtitle{margin-bottom:20px;line-height:1.65}.primary,.outline{min-width:0;width:100%;max-width:350px;min-height:48px;padding:14px 12px;line-height:1.5}.envelope{width:100%;max-width:350px;height:210px}.spells{width:100%;gap:12px}.spells button{width:calc(50% - 6px);min-height:90px}.spell-stage{height:285px}.secret-wish{font-size:clamp(21px,5.5vw,27px)}.snitch-field{height:290px}.snitch{min-height:64px}.mirror{width:100%}.glass textarea{font-size:16px}.final-card{width:100%;padding:24px 17px}.final-card h1{font-size:clamp(40px,10vw,62px)}footer{padding:0 22px}footer button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.walking-trail svg{animation:none;opacity:.16}.map-route button.current svg{animation:none}}
 `]
 })
 export class AppComponent {
- mapLabels=["Вход","Совиная почта","Зал чар","Башня","Поле","Зеркало","Тайная комната"]; unlocked=signal(0); go(i:number){if(i<=this.unlocked()){this.step.set(i);window.scrollTo({top:0,behavior:"smooth"})}} step=signal(0); letterOpen=signal(false); light=signal(false); patronus=signal(false);
+ trail=Array.from({length:12},(_,i)=>i); mapLabels=["Вход","Совиная почта","Зал чар","Башня","Поле","Зеркало","Тайная комната"]; unlocked=signal(0); go(i:number){if(i<=this.unlocked()){this.step.set(i);window.scrollTo({top:0,behavior:"smooth"})}} step=signal(0); letterOpen=signal(false); light=signal(false); patronus=signal(false);
  revealed=signal(false); spellsUsed=signal(0); choice=signal<number|null>(null); caught=signal(false);
  snitchX=signal(50); snitchY=signal(50); wish=signal(''); wishSent=signal(false);
  giftOpen=signal(false); sound=signal(false); private audio:AudioContext|null=null;
@@ -146,7 +149,7 @@ export class AppComponent {
  next(){this.step.update(n=>Math.min(n+1,6));this.unlocked.update(n=>Math.max(n,this.step()));this.ping();window.scrollTo({top:0,behavior:'smooth'})}
  previous(){this.step.update(n=>Math.max(0,n-1));window.scrollTo({top:0,behavior:'smooth'})}
  restart(){this.unlocked.set(0);this.step.set(0);this.letterOpen.set(false);this.light.set(false);this.patronus.set(false);this.revealed.set(false);this.spellsUsed.set(0);this.choice.set(null);this.caught.set(false);this.snitchX.set(50);this.snitchY.set(50);this.wish.set('');this.wishSent.set(false);this.giftOpen.set(false);window.scrollTo({top:0,behavior:'smooth'})}
- cast(spell:string){if(spell==='nox'){this.light.set(false);this.patronus.set(false)}else{this.light.set(true);this.revealed.set(true);this.patronus.set(spell==='patronus')}this.spellsUsed.update(n=>n+1);this.ping()}
- moveSnitch(){if(!this.caught()){this.snitchX.update(x=>20+(x*17+13)%61);this.snitchY.update(y=>22+(y*11+19)%51)}}
+ cast(spell:string){if(spell==='nox'){this.light.set(false);this.patronus.set(false)}else{this.light.set(true);this.revealed.set(true);this.patronus.set(false)}this.spellsUsed.update(n=>n+1);this.ping()}
+ moveSnitch(){if(window.matchMedia("(hover: hover) and (pointer: fine)").matches&&!this.caught()){this.snitchX.update(x=>20+(x*17+13)%61);this.snitchY.update(y=>22+(y*11+19)%51)}}
  ping(){if(!this.sound())return;try{this.audio??=new AudioContext();const o=this.audio.createOscillator(),g=this.audio.createGain();o.frequency.value=700;o.type='sine';g.gain.setValueAtTime(.035,this.audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,this.audio.currentTime+.18);o.connect(g).connect(this.audio.destination);o.start();o.stop(this.audio.currentTime+.2)}catch{}}
 }
