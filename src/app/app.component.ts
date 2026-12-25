@@ -43,14 +43,14 @@ import { FormsModule } from '@angular/forms';
   <section class="scene"><div class="overline">ГЛАВА ВТОРАЯ · ЧАРЫ И ЗАКЛИНАНИЯ</div>
    <h2>Немного <em>волшебства</em></h2><p class="subtitle">Тебе досталась настоящая волшебная палочка. Посмотрим, что она умеет?</p>
    <div class="spell-stage" [class.glowing]="light()">
-     <div class="glow"></div><div class="candles">@for(c of [1,2,3,4,5];track c){<span class="candle"><i></i></span>}</div>
-     <div class="wand"></div>@if(patronus()){<div class="patronus">✧ ♞ ✧</div>}
-     <p class="stage-label">{{patronus()?'Твой Патронус разгоняет любую темноту ✨':light()?'Свечи озарили зал. Как красиво!':'Темно… кажется, здесь пригодится Lumos.'}}</p>
+     <div class="glow"></div><div class="secret-wish" [attr.aria-hidden]="!light()">Маша, пусть даже в самые тёмные дни рядом всегда найдётся маленький свет, который подарит тебе улыбку. ✦</div>
+     <div class="wand"><i class="wand-tip"></i></div>@if(patronus()){<div class="patronus">✧ ♞ ✧</div>}
+     <p class="stage-label">{{patronus()?'Твой Патронус разгоняет любую темноту ✨':light()?'Свет палочки открыл тайное послание.':'Темно… кажется, здесь пригодится Lumos.'}}</p>
    </div>
-   <div class="spells"><button (click)="cast('lumos')"><span>✧</span><strong>Lumos</strong><small>Зажечь свет</small></button>
-   <button (click)="cast('nox')"><span>☾</span><strong>Nox</strong><small>Погасить свечи</small></button>
+   <div class="spells"><button (click)="cast('lumos')"><span>✧</span><strong>Lumos</strong><small>Зажечь палочку</small></button>
+   <button (click)="cast('nox')"><span>☾</span><strong>Nox</strong><small>Погасить палочку</small></button>
    <button (click)="cast('patronus')"><span>❋</span><strong>Patronus</strong><small>Вызвать защитника</small></button></div>
-   @if(spellsUsed()>0){<button class="primary" (click)="next()">Узнать предсказание <b>↗</b></button>}
+   @if(revealed()){<button class="primary" (click)="next()">Узнать предсказание <b>↗</b></button>}
   </section>
  }
  @case(3){
@@ -123,11 +123,14 @@ import { FormsModule } from '@angular/forms';
 .universe:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.22;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
 header,footer{border-color:#80512e55}.logo,.chapter-number,.sound,footer,footer button{color:#674126}.sound{border-color:#80512e77}.overline,.hint,.privacy,.subtitle{color:#765335}.ornament,em{color:#8e382b}.primary{background:#713c2d;color:#fff0d0;border-color:#51291f;box-shadow:3px 4px 0 #9c754d55}.outline{color:#713c2d;border-color:#713c2d}.snow i{background:#8c5c3544;box-shadow:none}.map-route{position:relative;z-index:4;display:flex;justify-content:center;flex-wrap:wrap;gap:7px;padding:12px 20px;border-bottom:1px dashed #80512e77}.map-route button{position:relative;background:transparent;border:0;color:#7c5134;min-width:76px;padding:3px 6px;display:grid;justify-items:center;gap:3px}.map-route button:not(:last-child):after{content:"···";position:absolute;right:-10px;top:8px;color:#946e47}.map-route button span{font-size:23px;transform:rotate(-18deg)}.map-route button:nth-child(even) span{transform:rotate(18deg)}.map-route button small{font-size:10px}.map-route button.current{color:#9a3025;font-weight:bold;border-bottom:2px solid #9a3025}.map-route button:disabled{opacity:.35}.castle{filter:none;opacity:.9}.towers{color:#765137;text-shadow:2px 2px #b99365}.castle-base{background:#765137;color:#e8c994;text-shadow:none}.choices button,.prediction,.final-card{background:#f4dfb6;color:#4b3020;border-color:#8e6241;box-shadow:inset 0 0 30px #a5794533}.choices small,.prediction div,.final-card>p,.signoff{color:#67452d}.final-card .wish-line{color:#8e382b}.final-card{outline:3px double #8e6241;outline-offset:5px}.question{color:#67452d}.hat{color:#765137;text-shadow:none}.snitch-field{background:radial-gradient(ellipse,#f7e7c2,#d6b17c);border-color:#8e6241}.orbit{border-color:#8e624155}.success p{color:#67452d}.spell-stage{border-color:#8e6241}.spells button{background:#ead0a0;color:#4b3020;border-color:#8e6241}.spells small{color:#765335}.spells button:hover{background:#d7b783}.intro .primary{max-width:90vw}.intro{padding-top:45px}.scene{min-height:calc(100dvh - 240px)}
 @media(max-width:700px){.map-route{gap:4px;padding:8px 12px}.map-route button{min-width:62px}.map-route button small{font-size:9px}.map-route button span{font-size:18px}.intro{padding-top:65px}.scene{min-height:calc(100dvh - 245px)}}
+/* Envelope layout and wand-tip illumination */
+.envelope .address{top:72%;z-index:2;transform:translateY(-15%);padding:0 12px}.envelope .seal{top:48%;z-index:3;transform:translate(-50%,-50%)}.envelope .flap{height:55%}.spell-stage,.spell-stage.glowing{background:#080c16}.spell-stage .wand{right:12%;bottom:58px;width:clamp(115px,30%,210px);transform:rotate(25deg);z-index:3}.wand-tip{position:absolute;left:-4px;top:50%;width:13px;height:13px;border-radius:50%;transform:translate(-50%,-50%);background:transparent;transition:background .4s,box-shadow .4s}.glowing .wand-tip{background:#fff;box-shadow:0 0 10px 5px #fff,0 0 30px 12px #c9e8ff,0 0 75px 22px #b7d7ff88}.spell-stage .glow{left:50%;top:5%;width:100%;height:100%;background:radial-gradient(ellipse at 55% 60%,#b4d7ff44,transparent 65%)}.secret-wish{position:absolute;left:8%;right:8%;top:13%;font:600 clamp(21px,4vw,34px)/1.25 'Cormorant Garamond',Georgia,serif;color:#fff2d4;opacity:0;transition:opacity 1s;z-index:2;text-shadow:0 0 15px #e6d6a966}.glowing .secret-wish{opacity:1}.spell-stage .patronus{top:auto;bottom:40px;font-size:40px;left:22%}.spell-stage .stage-label{font-size:11px;padding:0 8px}.spell-stage{height:320px}@media(max-width:700px){.spell-stage{height:300px}.envelope .address{top:72%}.secret-wish{top:12%;font-size:24px}}
+
 `]
 })
 export class AppComponent {
  mapLabels=["Вход","Совиная почта","Зал чар","Башня","Поле","Зеркало","Тайная комната"]; unlocked=signal(0); go(i:number){if(i<=this.unlocked()){this.step.set(i);window.scrollTo({top:0,behavior:"smooth"})}} step=signal(0); letterOpen=signal(false); light=signal(false); patronus=signal(false);
- spellsUsed=signal(0); choice=signal<number|null>(null); caught=signal(false);
+ revealed=signal(false); spellsUsed=signal(0); choice=signal<number|null>(null); caught=signal(false);
  snitchX=signal(50); snitchY=signal(50); wish=signal(''); wishSent=signal(false);
  giftOpen=signal(false); sound=signal(false); private audio:AudioContext|null=null;
  snow=Array.from({length:75},(_,i)=>({x:(i*73.37+11)%100,delay:-(i*.63)%14,time:9+(i%7)*1.5}));
@@ -142,8 +145,8 @@ export class AppComponent {
  ];
  next(){this.step.update(n=>Math.min(n+1,6));this.unlocked.update(n=>Math.max(n,this.step()));this.ping();window.scrollTo({top:0,behavior:'smooth'})}
  previous(){this.step.update(n=>Math.max(0,n-1));window.scrollTo({top:0,behavior:'smooth'})}
- restart(){this.unlocked.set(0);this.step.set(0);this.letterOpen.set(false);this.light.set(false);this.patronus.set(false);this.spellsUsed.set(0);this.choice.set(null);this.caught.set(false);this.snitchX.set(50);this.snitchY.set(50);this.wish.set('');this.wishSent.set(false);this.giftOpen.set(false);window.scrollTo({top:0,behavior:'smooth'})}
- cast(spell:string){if(spell==='nox'){this.light.set(false);this.patronus.set(false)}else{this.light.set(true);this.patronus.set(spell==='patronus')}this.spellsUsed.update(n=>n+1);this.ping()}
+ restart(){this.unlocked.set(0);this.step.set(0);this.letterOpen.set(false);this.light.set(false);this.patronus.set(false);this.revealed.set(false);this.spellsUsed.set(0);this.choice.set(null);this.caught.set(false);this.snitchX.set(50);this.snitchY.set(50);this.wish.set('');this.wishSent.set(false);this.giftOpen.set(false);window.scrollTo({top:0,behavior:'smooth'})}
+ cast(spell:string){if(spell==='nox'){this.light.set(false);this.patronus.set(false)}else{this.light.set(true);this.revealed.set(true);this.patronus.set(spell==='patronus')}this.spellsUsed.update(n=>n+1);this.ping()}
  moveSnitch(){if(!this.caught()){this.snitchX.update(x=>20+(x*17+13)%61);this.snitchY.update(y=>22+(y*11+19)%51)}}
  ping(){if(!this.sound())return;try{this.audio??=new AudioContext();const o=this.audio.createOscillator(),g=this.audio.createGain();o.frequency.value=700;o.type='sine';g.gain.setValueAtTime(.035,this.audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,this.audio.currentTime+.18);o.connect(g).connect(this.audio.destination);o.start();o.stop(this.audio.currentTime+.2)}catch{}}
 }
