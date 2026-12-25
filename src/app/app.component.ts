@@ -30,7 +30,7 @@ import { FormsModule } from '@angular/forms';
    <p class="subtitle">Одна очень ответственная сова доставила его точно по адресу.</p>
    @if(!letterOpen()){
     <div class="owl">🦉</div><button class="envelope" (click)="letterOpen.set(true); ping()" aria-label="Открыть письмо">
-    <div class="flap"></div><div class="address">МИСС МАШЕ<small>ДОСТАВИТЬ ЛИЧНО В РУКИ</small></div><div class="seal">H</div></button>
+    <div class="flap"></div><div class="address">МАРИИ СПОДАРЬ<small>ДОСТАВИТЬ ЛИЧНО В РУКИ</small></div><div class="seal">H</div></button>
     <p class="hint">✦ Коснись сургучной печати</p>
    } @else {
     <article class="parchment"><div class="crest">✧ H ✧</div><div class="school">ШКОЛА ЧАРОДЕЙСТВА И ВОЛШЕБСТВА</div><hr>
