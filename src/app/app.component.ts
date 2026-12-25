@@ -14,9 +14,9 @@ import { FormsModule } from '@angular/forms';
  <div class="lock-kicker">ОСОБОЕ ПОСЛАНИЕ · СОВИНАЯ ПОЧТА</div>
  <h1>Магия ещё<br>не проснулась</h1>
  <p>Маша, некоторые чудеса стоит немного подождать.</p>
- <div class="lock-date">31 декабря 2026 года<br><small>00:00 · Челябинское время</small></div>
- <div class="lock-countdown" aria-label="До открытия">{{countdown()}}</div>
- <p class="lock-note">В назначенный час письмо откроется само. ✦</p>
+ <div class="lock-date">31 декабря 2026 года</div>
+ 
+ <p class="lock-note">В этот день письмо откроется само. ✦</p>
  </section>
  }@else if(!opened()){
  <section class="sealed-map"><button (click)="openMap()">Торжественно клянусь,<br>что замышляю только шалость</button></section>
