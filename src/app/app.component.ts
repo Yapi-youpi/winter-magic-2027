@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
 
  @if(locked()){
  <section class="holiday-lock">
- <div class="lock-seal" aria-hidden="true">✧ H ✧</div>
+ <div class="lock-seal" aria-hidden="true"><svg viewBox="0 0 94 94" width="94" height="94"><text x="47" y="48" dominant-baseline="central" text-anchor="middle" font-family="Georgia,serif" font-size="35" fill="currentColor">H</text><path d="M17 40 Q18 46 24 47 Q18 48 17 54 Q16 48 10 47 Q16 46 17 40Z M77 40 Q78 46 84 47 Q78 48 77 54 Q76 48 70 47 Q76 46 77 40Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div>
  <div class="lock-kicker">ОСОБОЕ ПОСЛАНИЕ · СОВИНАЯ ПОЧТА</div>
  <h1>Магия ещё<br>не проснулась</h1>
  <p>Маша, некоторые чудеса стоит немного подождать.</p>
