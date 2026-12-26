@@ -247,7 +247,7 @@ header,footer{border-color:#80512e55}.logo,.chapter-number,.sound,footer,footer 
 export class AppComponent {
  private readonly unlockAt=Date.parse('2026-12-31T00:00:00+05:00');
  private now=signal(Date.now());
- private readonly previewMode=true; // Temporary public preview for date testing.
+ private readonly previewMode=new URLSearchParams(window.location.search).get('passage')==='marauder-7f3c92b8'; // Private preview link, not authentication.
  locked=computed(()=>!this.previewMode&&this.now()<this.unlockAt);
  countdown=computed(()=>{let n=Math.max(0,Math.ceil((this.unlockAt-this.now())/1000));const d=Math.floor(n/86400);n%=86400;const h=Math.floor(n/3600),m=Math.floor(n%3600/60),sec=n%60;return d+' д · '+[h,m,sec].map(v=>String(v).padStart(2,'0')).join(':')});
 
