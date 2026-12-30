@@ -124,7 +124,7 @@ import { FormsModule } from '@angular/forms';
     <p>А если вдруг покажется, что магия бывает только в сказках, просто вспомни: иногда само появление некоторых людей уже немного похоже на чудо.</p>
     <p class="wish-line">Пусть твоя история будет самой красивой. ✨</p><div class="signoff">С теплом и капелькой волшебства ♡</div></article>
     @if(inviteState()==='closed'){
-    <button class="primary" (click)="inviteState.set('open');ping();scrollInvitation()">Ещё одно послание ✦</button>
+    <button class="primary" (click)="openInvitation()">Ещё одно послание ✦</button>
     <button class="outline" (click)="restart()">Прожить эту историю снова ↺</button>
     }@else{
     <article class="date-letter" id="date-letter">
@@ -139,8 +139,8 @@ import { FormsModule } from '@angular/forms';
     <small>Начиная с 4 января 2027 года</small>
     <textarea maxlength="500" aria-label="Дополнительные пожелания" placeholder="А может, у тебя есть своя идея?" [ngModel]="dateWish()" (ngModelChange)="dateWish.set($event)" [disabled]="sending()"></textarea>
     <p class="date-privacy">Только после нажатия кнопки выбранные варианты, дата и пожелания будут отправлены мне в Telegram.</p>
-    @if(dateError()){<p role="alert">{{dateError()}}</p>}
-    <button class="date-send" [disabled]="sending()||!validMeetingDate()||(!dateChoices().length&&!dateWish().trim())" (click)="sendDate()">{{sending()?'Сова в пути…':'Отправить совиной почтой ↗'}}</button>
+    @if(dateError()){<p role="alert">{{dateError()}}</p><button class="date-send" (click)="copyInvitation()">Скопировать послание</button><textarea readonly aria-label="Готовое послание" [value]="deliveryText()"></textarea><p aria-live="polite">{{copyStatus()}}</p>}
+    <button class="date-send" [disabled]="sending()||!validMeetingDate()||(!dateChoices().length&&!dateWish().trim())" (click)="sendDate()">{{sending()?'Сова ещё в пути…':'Отправить совиной почтой ↗'}}</button>
     <button class="date-skip" [disabled]="sending()" (click)="inviteState.set('skipped')">Может быть, в другой раз</button>
     }@else{
     <div class="ornament">✧ ✦ ✧</div><h2>{{inviteState()==='sent'?'Послание доставлено!':'Пусть впереди будет много чудес!'}}</h2><p>С наступающим! ♡</p>
@@ -268,7 +268,7 @@ export class AppComponent {
  private viewport = signal({w:360,h:620});
  private cameraSize=computed(()=>{const {w,h}=this.viewport();const i=this.step(),j=Math.min(i+1,6);const p=this.rooms[i],q=this.rooms[j];const left=Math.min(p.x,q.x)-65,right=Math.max(p.x,q.x)+65,top=Math.min(p.y,q.y)-55,bottom=Math.max(p.y,q.y)+55;const scale=Math.min(w/(right-left),h/(bottom-top),Math.min(w/360,h/620)*1.75);return {scale,x:w/2-(left+right)/2*scale,y:h/2-(top+bottom)/2*scale}});
  cameraTransform=computed(()=>{const p=this.cameraSize();return 'translate3d('+p.x+'px,'+p.y+'px,0) scale('+p.scale+')'});
- constructor(){effect(onCleanup=>{const timer=setInterval(()=>this.now.set(Date.now()),1000);onCleanup(()=>clearInterval(timer))});effect(onCleanup=>{const el=this.mapWindow()?.nativeElement;if(!el)return;const measure=()=>this.viewport.set({w:el.clientWidth,h:el.clientHeight});measure();const observer=new ResizeObserver(measure);observer.observe(el);onCleanup(()=>observer.disconnect())})}
+ constructor(){effect(()=>{if(this.inviteState()!=='open')return;const draft={choices:this.dateChoices(),date:this.meetingDate(),wish:this.dateWish()};try{localStorage.setItem(this.draftKey,JSON.stringify(draft))}catch{}});effect(onCleanup=>{const timer=setInterval(()=>this.now.set(Date.now()),1000);onCleanup(()=>clearInterval(timer))});effect(onCleanup=>{const el=this.mapWindow()?.nativeElement;if(!el)return;const measure=()=>this.viewport.set({w:el.clientWidth,h:el.clientHeight});measure();const observer=new ResizeObserver(measure);observer.observe(el);onCleanup(()=>observer.disconnect())})}
  roomStatus(i:number){return i<this.unlocked()?"✓":i===this.unlocked()?"✦":"· · ·"} opened=signal(false); onMap=signal(true); walking=signal(false); position=signal({x:77,y:570}); marks=signal<{x:number,y:number,angle:number}[]>([]); rooms=[{"name":"Вестибюль","x":77,"y":570},{"name":"Совятня","x":77,"y":500},{"name":"Кабинет заклинаний","x":282,"y":500},{"name":"Кабинет прорицаний","x":282,"y":355},{"name":"Внутренний двор","x":112,"y":335},{"name":"Заброшенный класс","x":90,"y":185},{"name":"Выручай-комната","x":265,"y":52}]; private walkTimer:ReturnType<typeof setInterval>|null=null; openMap(){if(this.locked())return;this.startMusic();this.opened.set(true);this.unlocked.set(1);this.onMap.set(true)} returnMap(){this.onMap.set(true);this.syncFlight();window.scrollTo(0,0)} walkTo(i:number){if(this.walking()||i>this.unlocked())return;const target=this.rooms[i];const from=this.position();const legs=[[{"x":77,"y":550}],[{"x":77,"y":485},{"x":135,"y":485},{"x":225,"y":485},{"x":282,"y":485}],[{"x":280,"y":450},{"x":280,"y":410},{"x":280,"y":355}],[{"x":225,"y":355},{"x":205,"y":355},{"x":112,"y":355}],[{"x":145,"y":335},{"x":145,"y":260},{"x":145,"y":230},{"x":145,"y":185}],[{"x":145,"y":175},{"x":160,"y":175},{"x":210,"y":175},{"x":245,"y":175},{"x":245,"y":145},{"x":245,"y":110},{"x":245,"y":85},{"x":245,"y":52}]];const route=[from];let current=this.step();while(current!==i){const forward=current<i;const k=forward?current:current-1;route.push(...(forward?legs[k]:[...legs[k]].reverse()),this.rooms[forward?current+1:current-1]);current+=forward?1:-1;} let points:{x:number,y:number,angle:number}[]=[];for(let j=1;j<route.length;j++){const p=route[j-1],q=route[j];const count=Math.ceil(Math.hypot(q.x-p.x,q.y-p.y)/13);for(let k=1;k<=count;k++){const t=k/count;points.push({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t,angle:Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI+90})}}this.walking.set(true);this.marks.set([]);let n=0;this.walkTimer=setInterval(()=>{if(n<points.length){const p=points[n++];this.position.set(p);this.marks.update(m=>[...m.slice(-13),{...p,x:p.x+Math.cos(p.angle*Math.PI/180)*(n%2?4:-4),y:p.y+Math.sin(p.angle*Math.PI/180)*(n%2?4:-4)}]);return}if(this.walkTimer!==null)clearInterval(this.walkTimer);this.walkTimer=null;this.walking.set(false);this.step.set(i);if(i>0){this.onMap.set(false);this.syncFlight();window.scrollTo(0,0)}},140)} trail=Array.from({length:12},(_,i)=>i); mapLabels=["Вход","Совиная почта","Зал чар","Башня","Поле","Зеркало","Выручай-комната"]; unlocked=signal(0); go(i:number){if(i<=this.unlocked()){this.step.set(i);this.syncFlight();window.scrollTo({top:0,behavior:"smooth"})}} step=signal(0); letterOpen=signal(false); light=signal(false); patronus=signal(false);
  revealed=signal(false); spellsUsed=signal(0); choice=signal<number|null>(null); caught=signal(false);
  attempts=signal(0); private flightTimer:ReturnType<typeof setInterval>|null=null; private flightTick=0; snitchX=signal(50); snitchY=signal(50); wish=signal(''); wishSent=signal(false);
@@ -277,7 +277,36 @@ export class AppComponent {
  selectMeetingDate(value:string){const input=document.getElementById('meeting-date') as HTMLInputElement|null;const valid=typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&value>='2027-01-04'&&Number.isFinite(Date.parse(value));const next=valid?value:value?'2027-01-04':'';this.meetingDate.set(next);if(input&&input.value!==next)input.value=next;this.dateError.set('')}
  toggleDate(name:string){this.dateChoices.update(v=>v.includes(name)?v.filter(x=>x!==name):[...v,name]);this.ping()}
  scrollInvitation(){requestAnimationFrame(()=>document.getElementById('date-letter')?.scrollIntoView({behavior:'smooth',block:'start'}))}
- async sendDate(){if(this.sending()||!this.validMeetingDate()||(!this.dateChoices().length&&!this.dateWish().trim()))return;this.sending.set(true);this.dateError.set('');const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),30000);try{const r=await fetch('https://winter-magic-post.yapiyoupi1.workers.dev/',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({choices:this.dateChoices(),wish:'Дата встречи: '+this.meetingDate().split('-').reverse().join('.')+'\n'+this.dateWish().trim().slice(0,450)}),signal:controller.signal});const result=await r.json();if(!r.ok||!result.ok)throw Error('delivery');this.inviteState.set('sent');this.ping()}catch(error){console.warn('Owl post delivery failed:',error instanceof Error?error.name:'UnknownError');this.dateError.set('Не удалось подтвердить доставку. Попробуй ещё раз чуть позже.')}finally{clearTimeout(timeout);this.sending.set(false)}}
+
+ private readonly draftKey='winter-magic-invitation-v1';
+ deliveryText=computed(()=>['Дата встречи: '+this.meetingDate().split('-').reverse().join('.'),...this.dateChoices(),this.dateWish().trim()].filter(Boolean).join('\n'));
+ copyStatus=signal('');
+ private restoreDraft(){try{const raw=localStorage.getItem(this.draftKey);if(!raw)return;const d=JSON.parse(raw);if(Array.isArray(d.choices))this.dateChoices.set(d.choices.filter((x:unknown)=>this.dateOptions.some(o=>o.name===x)));if(typeof d.date==='string')this.meetingDate.set(d.date);if(typeof d.wish==='string')this.dateWish.set(d.wish.slice(0,500))}catch{}}
+ openInvitation(){this.restoreDraft();this.inviteState.set('open');this.ping();this.scrollInvitation()}
+ async copyInvitation(){try{await navigator.clipboard.writeText(this.deliveryText());this.copyStatus.set('Послание скопировано. Его можно отправить лично.')}catch{this.copyStatus.set('Выдели и скопируй текст послания ниже.')}}
+ async sendDate(){
+ if(this.sending()||!this.validMeetingDate()||(!this.dateChoices().length&&!this.dateWish().trim()))return;
+ this.sending.set(true);this.dateError.set('');this.copyStatus.set('');
+ const body=JSON.stringify({choices:this.dateChoices(),wish:'Дата встречи: '+this.meetingDate().split('-').reverse().join('.')+'\n'+this.dateWish().trim().slice(0,450)});
+ try{
+ for(let attempt=0;attempt<5;attempt++){
+ const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),8000);
+ try{
+ const health=await fetch('https://winter-magic-post.yapiyoupi1.workers.dev/',{cache:'no-store',signal:controller.signal});
+ if(!health.ok)throw Error('health');
+ const status=await health.json();if(!status.ok)throw Error('health');
+ }catch{if(attempt===4){this.dateError.set('Сова не смогла добраться. Послание сохранено на этом устройстве. Можно попробовать снова или отправить его лично.');return}await new Promise(resolve=>setTimeout(resolve,1000));continue}finally{clearTimeout(timeout)}
+ // Retry connectivity checks, not ambiguous POSTs: the Worker has no idempotency guarantee.
+ const postController=new AbortController();const postTimeout=setTimeout(()=>postController.abort(),30000);
+ try{
+ const r=await fetch('https://winter-magic-post.yapiyoupi1.workers.dev/',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body,signal:postController.signal});
+ const result=await r.json();if(!r.ok||!result.ok)throw Error('delivery');
+ this.inviteState.set('sent');try{localStorage.removeItem(this.draftKey)}catch{}this.ping();return;
+ }catch{this.dateError.set('Не удалось подтвердить доставку. Послание сохранено. Можно попробовать снова или отправить его лично.');return}finally{clearTimeout(postTimeout)}
+ }
+ }finally{this.sending.set(false)}
+ }
+
  clutter=[{"id":0,"kind":0,"name":"чемодан","x":11,"y":12,"size":30,"angle":-32},{"id":1,"kind":1,"name":"книга","x":41,"y":15,"size":37,"angle":5},{"id":2,"kind":2,"name":"котёл","x":62,"y":18,"size":35,"angle":-23},{"id":3,"kind":3,"name":"часы","x":83,"y":14,"size":33,"angle":14},{"id":4,"kind":4,"name":"шляпа","x":12,"y":31,"size":31,"angle":-14},{"id":5,"kind":5,"name":"свиток","x":42,"y":27,"size":38,"angle":23},{"id":6,"kind":6,"name":"ящик","x":63,"y":30,"size":36,"angle":-5},{"id":7,"kind":7,"name":"флакон","x":84,"y":26,"size":34,"angle":32},{"id":8,"kind":0,"name":"чемодан","x":13,"y":43,"size":32,"angle":4},{"id":9,"kind":1,"name":"книга","x":34,"y":46,"size":30,"angle":-24},{"id":10,"kind":2,"name":"котёл","x":64,"y":42,"size":37,"angle":13},{"id":11,"kind":3,"name":"часы","x":85,"y":45,"size":35,"angle":-15},{"id":12,"kind":4,"name":"шляпа","x":14,"y":55,"size":33,"angle":22},{"id":13,"kind":5,"name":"свиток","x":35,"y":58,"size":31,"angle":-6},{"id":14,"kind":6,"name":"ящик","x":65,"y":54,"size":38,"angle":31},{"id":15,"kind":7,"name":"флакон","x":86,"y":57,"size":36,"angle":3},{"id":16,"kind":0,"name":"чемодан","x":15,"y":74,"size":34,"angle":-25},{"id":17,"kind":1,"name":"книга","x":36,"y":70,"size":32,"angle":12},{"id":18,"kind":2,"name":"котёл","x":57,"y":73,"size":30,"angle":-16},{"id":19,"kind":3,"name":"часы","x":87,"y":69,"size":37,"angle":21},{"id":20,"kind":4,"name":"шляпа","x":16,"y":86,"size":35,"angle":-7},{"id":21,"kind":5,"name":"свиток","x":37,"y":82,"size":33,"angle":30},{"id":22,"kind":6,"name":"ящик","x":58,"y":85,"size":31,"angle":2},{"id":23,"kind":7,"name":"флакон","x":88,"y":88,"size":38,"angle":-26}];
  discarded=signal<number[]>([]);
  clutterCleared=computed(()=>this.discarded().length===this.clutter.length);
