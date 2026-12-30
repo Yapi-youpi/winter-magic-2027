@@ -13,7 +13,7 @@ import { FormsModule } from '@angular/forms';
  <div class="lock-seal" aria-hidden="true"><svg viewBox="0 0 94 94" width="94" height="94"><text x="47" y="48" dominant-baseline="central" text-anchor="middle" font-family="Georgia,serif" font-size="35" fill="currentColor">H</text><path d="M17 40 Q18 46 24 47 Q18 48 17 54 Q16 48 10 47 Q16 46 17 40Z M77 40 Q78 46 84 47 Q78 48 77 54 Q76 48 70 47 Q76 46 77 40Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div>
  <div class="lock-kicker">ОСОБОЕ ПОСЛАНИЕ · СОВИНАЯ ПОЧТА</div>
  <h1>Магия ещё<br>не проснулась</h1>
- <p>Маша, некоторые чудеса стоит немного подождать.</p>
+ <p>Некоторые чудеса стоит немного подождать.</p>
  <div class="lock-date">31 декабря 2026 года</div>
  
  <p class="lock-note">В этот день письмо откроется само. ✦</p>
@@ -29,7 +29,7 @@ import { FormsModule } from '@angular/forms';
  @for(room of rooms;track $index;let i=$index){<button class="room-pin" [class.vestibule-pin]="i===0" [class.unrevealed]="i>unlocked()" [class.available]="i<=unlocked()" [class.visited]="i<unlocked()" [style.left.%]="room.x/360*100" [style.top.%]="room.y/620*100" [disabled]="i>unlocked()||walking()" (click)="walkTo(i)"><strong [attr.aria-label]="room.name">@for(word of room.name.split(' ');track $index;let wi=$index){<span class="room-word" aria-hidden="true">@for(letter of word.split('');track $index;let li=$index){<span class="room-letter" [style.animation-delay.ms]="2800+((li*73+wi*137+i*97+li*li*31)%1900)">{{letter}}</span>}</span>{{' '}}}</strong></button>}
  @for(mark of marks();track $index;let k=$index){<span class="ink-foot" [class.walking-foot]="walking()" [style.--foot-delay]="(200+(k*173)%900)+'ms'" [style.opacity]="0.12+0.88*(k+1)/marks().length" [style.left.%]="mark.x/360*100" [style.top.%]="mark.y/620*100" [style.transform]="'translate(-50%,-50%) rotate('+mark.angle+'deg)'"><svg viewBox="0 0 20 30"><path d="M10 1C5 0 3 5 3 10C3 15 6 19 8 20C12 21 15 16 16 10C17 5 14 1 10 1Z M7 23Q11 22 14 24L13 28Q10 31 7 28Z" fill="currentColor"/></svg></span>}
  <div class="masha-marker" [style.left.%]="position().x/360*100" [style.top.%]="position().y/620*100"><svg class="name-scroll" viewBox="0 0 116 62" aria-hidden="true"><defs><linearGradient id="scroll-paper"><stop stop-color="#9a7045"/><stop offset=".23" stop-color="#e4c89a"/><stop offset=".55" stop-color="#f0dfb8"/><stop offset=".83" stop-color="#d5b17c"/><stop offset="1" stop-color="#87603c"/></linearGradient><linearGradient id="scroll-back" x2="0" y2="1"><stop stop-color="#b58a54"/><stop offset="1" stop-color="#68432b"/></linearGradient></defs><g stroke="#68432b" stroke-width="1" stroke-linejoin="round"><path fill="url(#scroll-back)" d="M17 16C4 8 5 1 17 4C29 7 28 17 22 22L13 43C6 50 12 55 21 51C9 65 0 52 6 42Z M94 13C109 1 117 8 109 19L101 39C99 45 115 45 109 54C105 60 97 59 94 56C105 56 105 50 96 48L89 38Z"/><path fill="url(#scroll-paper)" d="M14 13Q36 18 58 16Q83 14 103 10Q95 25 101 40Q79 47 57 43Q32 39 13 44Q21 29 14 13Z"/><path fill="none" opacity=".65" stroke-width=".6" d="M17 16Q58 25 100 13M16 41Q57 35 98 38M17 20l5 2m-4 2 5 2m-5 2 4 2m-5 3 4 1m75-15-5 2m5 2-5 2m5 2-4 2m5 3-5 1M9 10l10 5m-9-8 12 6m80-2 7-3m-7 6 8-3"/></g><text x="58" y="33" text-anchor="middle" fill="#57351f" font-family="Marck Script, Cormorant Garamond, Georgia, cursive" font-style="normal" font-weight="400" font-size="24">Маша</text></svg></div>
- </div></div><p class="map-instruction">{{walking()?'Маша идёт по коридорам…':'Коснись следующей комнаты, чтобы войти'}}</p></section>
+ </div></div><p class="map-instruction">{{walking()?'Следы ведут по коридорам…':'Коснись следующей комнаты, чтобы войти'}}</p></section>
  }@else{
  <header><button class="logo" (click)="returnMap()">← Карта</button><span class="chapter-number">ГЛАВА {{step()}} / 6</span><button class="sound" (click)="toggleSound()">{{sound()?'♫':'♪'}}</button></header>
  <main>@switch(step()){
@@ -54,7 +54,7 @@ import { FormsModule } from '@angular/forms';
   <section class="scene"><div class="overline">ГЛАВА ВТОРАЯ · ЧАРЫ И ЗАКЛИНАНИЯ</div>
    <h2>Немного <em>волшебства</em></h2><p class="subtitle">Тебе досталась настоящая волшебная палочка. Посмотрим, что она умеет?</p>
    <div class="spell-stage" [class.glowing]="light()">
-     <div class="glow"></div><div class="secret-wish" [attr.aria-hidden]="!light()">Маша, пусть даже в самые тёмные дни рядом всегда найдётся маленький свет, который подарит тебе улыбку. ✦</div>
+     <div class="glow"></div><div class="secret-wish" [attr.aria-hidden]="!light()">Пусть даже в самые тёмные дни рядом всегда найдётся маленький свет, который подарит тебе улыбку. ✦</div>
      <div class="wand"><i class="wand-tip"></i></div>
      <p class="stage-label">{{light()?'Свет палочки открыл тайное послание.':'Темно… кажется, здесь пригодится Lumos.'}}</p>
    </div>
@@ -123,7 +123,7 @@ import { FormsModule } from '@angular/forms';
     @if(inviteState()==='open'){
     <div class="overline">ЕЩЁ ОДНО ВОЛШЕБНОЕ ПОСЛАНИЕ</div>
     <h2>А что, если продолжить <em>эту историю?</em></h2>
-    <p>Маша, мне бы хотелось провести с тобой один из зимних дней. Куда бы ты хотела отправиться?</p>
+    <p>Мне бы хотелось провести с тобой один из зимних дней. Куда бы ты хотела отправиться?</p>
     <small>Можно выбрать несколько вариантов</small>
     <div class="date-options">@for(item of dateOptions;track item.name){<button [class.selected]="dateChoices().includes(item.name)" [attr.aria-pressed]="dateChoices().includes(item.name)" [disabled]="sending()" (click)="toggleDate(item.name)"><span>{{item.icon}}</span>{{item.name}}</button>}</div>
     <label class="date-picker-label" for="meeting-date">Когда тебе удобно встретиться?</label>
@@ -135,7 +135,7 @@ import { FormsModule } from '@angular/forms';
     <button class="date-send" [disabled]="sending()||!validMeetingDate()||(!dateChoices().length&&!dateWish().trim())" (click)="sendDate()">{{sending()?'Сова в пути…':'Отправить совиной почтой ↗'}}</button>
     <button class="date-skip" [disabled]="sending()" (click)="inviteState.set('skipped')">Может быть, в другой раз</button>
     }@else{
-    <div class="ornament">✧ ✦ ✧</div><h2>{{inviteState()==='sent'?'Послание доставлено!':'Пусть впереди будет много чудес!'}}</h2><p>С наступающим, Маша! ♡</p>
+    <div class="ornament">✧ ✦ ✧</div><h2>{{inviteState()==='sent'?'Послание доставлено!':'Пусть впереди будет много чудес!'}}</h2><p>С наступающим! ♡</p>
     }
     </article>
     <button class="outline" [disabled]="sending()" (click)="restart()">Прожить эту историю снова ↺</button>
