@@ -89,8 +89,8 @@ import { FormsModule } from '@angular/forms';
   </section>
  }
  @case(5){
-  <section class="scene"><div class="overline">ГЛАВА ПЯТАЯ · ЗЕРКАЛО ЖЕЛАНИЙ</div>
-   <h2>Зеркало <em>Еиналеж</em></h2><p class="subtitle">Даже волшебники верят: желания сбываются, если бережно хранить их в сердце.</p>
+  <section class="scene"><div class="overline">ГЛАВА ПЯТАЯ · ТАИНСТВЕННОЕ ЗЕРКАЛО</div>
+   <h2>Самое заветное <em>еиналеж</em></h2><p class="subtitle">Даже волшебники верят: желания сбываются, если бережно хранить их в сердце.</p>
    <div class="mirror"><div class="glass">
    @if(!wishSent()){
     <div class="mirror-star">✧</div><p>О чём ты мечтаешь<br>в новом году?</p>
